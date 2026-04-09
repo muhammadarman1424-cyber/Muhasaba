@@ -1,0 +1,734 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0"/>
+<title>Muhasba — محاسبہ</title>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet"/>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;}
+body{font-family:'Nunito',sans-serif;background:#f0faf4;color:#1a2e1a;min-height:100vh;padding-bottom:90px;}
+.header{background:linear-gradient(135deg,#15803d,#22c55e);padding:20px 18px 16px;color:#fff;box-shadow:0 4px 20px #22c55e44;}
+.header-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;}
+.app-title{font-size:10px;letter-spacing:3px;text-transform:uppercase;opacity:.8;font-weight:700;}
+.app-urdu{font-size:22px;font-weight:900;}
+.total-label{font-size:10px;opacity:.8;text-align:right;}
+.total-amount{font-size:26px;font-weight:900;text-align:right;}
+.stats-row{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;}
+.stat-box{background:rgba(255,255,255,0.22);border-radius:12px;padding:8px 10px;}
+.stat-label{font-size:9px;opacity:.85;font-weight:700;margin-bottom:2px;}
+.stat-val{font-size:13px;font-weight:900;}
+.alert{padding:9px 18px;display:flex;justify-content:space-between;align-items:center;font-size:12px;font-weight:700;border-bottom:1px solid rgba(0,0,0,0.05);}
+.alert-yellow{background:#fffbeb;color:#92400e;}
+.alert-red{background:#fef2f2;color:#991b1b;}
+.content{padding:14px;}
+.card{background:#fff;border-radius:16px;padding:15px;margin-bottom:12px;box-shadow:0 2px 10px rgba(0,0,0,0.06);border:1px solid #dcfce7;}
+.card-title{font-size:10px;color:#6b7280;font-weight:800;letter-spacing:1px;text-transform:uppercase;margin-bottom:12px;}
+.section-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;}
+.section-title{font-size:16px;font-weight:900;color:#166534;}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px;}
+.mini-card{background:#fff;border-radius:14px;padding:13px;border:1px solid #dcfce7;box-shadow:0 2px 8px rgba(0,0,0,0.04);}
+.mini-label{font-size:9px;color:#6b7280;font-weight:800;text-transform:uppercase;margin-bottom:4px;}
+.mini-val{font-size:18px;font-weight:900;}
+.prog-wrap{height:6px;background:#f0f0f0;border-radius:3px;overflow:hidden;margin:5px 0;}
+.prog-fill{height:100%;border-radius:3px;transition:width .3s;}
+.tx-item{background:#fff;border-radius:12px;padding:12px 13px;margin-bottom:8px;border:1px solid #dcfce7;box-shadow:0 1px 4px rgba(0,0,0,0.04);}
+.tx-row{display:flex;justify-content:space-between;align-items:flex-start;}
+.tx-cat{font-size:13px;font-weight:800;color:#1a2e1a;}
+.tx-sub{font-size:11px;color:#9ca3af;margin-top:2px;}
+.tx-amt-pos{font-size:15px;font-weight:900;color:#16a34a;}
+.tx-amt-neg{font-size:15px;font-weight:900;color:#ef4444;}
+.tx-actions{display:flex;gap:6px;margin-top:9px;padding-top:9px;border-top:1px solid #f0faf4;flex-wrap:wrap;}
+.badge{display:inline-block;border-radius:6px;padding:2px 7px;font-size:10px;font-weight:800;margin-left:5px;}
+.badge-orange{background:#fff7ed;color:#ea580c;border:1px solid #fed7aa;}
+.badge-green{background:#f0fdf4;color:#16a34a;border:1px solid #bbf7d0;}
+.badge-blue{background:#eff6ff;color:#2563eb;border:1px solid #bfdbfe;}
+.badge-purple{background:#faf5ff;color:#7c3aed;border:1px solid #ddd6fe;}
+.acc-card{background:#fff;border-radius:14px;padding:13px 15px;margin-bottom:10px;box-shadow:0 2px 8px rgba(0,0,0,0.05);border:1px solid #dcfce7;}
+.acc-main{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;}
+.acc-name{font-weight:900;font-size:15px;margin-bottom:2px;}
+.acc-bal{font-size:20px;font-weight:900;}
+.acc-actions{display:flex;gap:6px;}
+.am-item{background:#fff;border-radius:12px;padding:12px 13px;margin-bottom:8px;border:1px solid #dcfce7;box-shadow:0 1px 4px rgba(0,0,0,0.04);}
+/* Contact card */
+.contact-card{background:#fff;border-radius:14px;padding:13px 15px;margin-bottom:10px;border:1px solid #dcfce7;box-shadow:0 2px 8px rgba(0,0,0,0.04);}
+.contact-avatar{width:42px;height:42px;border-radius:21px;background:linear-gradient(135deg,#15803d,#22c55e);display:flex;align-items:center;justify-content:center;font-size:18px;font-weight:900;color:#fff;flex-shrink:0;}
+.btn-edit{background:#eff6ff;color:#2563eb;border:1.5px solid #bfdbfe;border-radius:7px;padding:5px 10px;font-size:11px;font-weight:800;cursor:pointer;font-family:'Nunito',sans-serif;}
+.btn-del{background:#fef2f2;color:#dc2626;border:1.5px solid #fecaca;border-radius:7px;padding:5px 10px;font-size:11px;font-weight:800;cursor:pointer;font-family:'Nunito',sans-serif;}
+.btn-settle{background:#f0fdf4;color:#16a34a;border:1.5px solid #bbf7d0;border-radius:7px;padding:5px 10px;font-size:11px;font-weight:800;cursor:pointer;font-family:'Nunito',sans-serif;}
+.btn-pdf{background:#fff7ed;color:#ea580c;border:1.5px solid #fed7aa;border-radius:7px;padding:5px 10px;font-size:11px;font-weight:800;cursor:pointer;font-family:'Nunito',sans-serif;}
+.btn-sm-add{background:#d1fae5;color:#15803d;border:none;border-radius:8px;padding:7px 13px;font-weight:800;cursor:pointer;font-size:12px;font-family:'Nunito',sans-serif;}
+.btn-sm-red{background:#fee2e2;color:#dc2626;border:none;border-radius:8px;padding:7px 13px;font-weight:800;cursor:pointer;font-size:12px;font-family:'Nunito',sans-serif;}
+.fab{position:fixed;bottom:90px;right:18px;width:56px;height:56px;border-radius:28px;background:linear-gradient(135deg,#15803d,#22c55e);border:none;color:#fff;font-size:28px;cursor:pointer;box-shadow:0 6px 22px #22c55e55;display:flex;align-items:center;justify-content:center;z-index:100;transition:transform .15s;}
+.fab:active{transform:scale(.92);}
+.bottom-nav{position:fixed;bottom:0;left:0;right:0;background:#fff;border-top:1px solid #dcfce7;display:flex;justify-content:space-around;padding:10px 0 14px;z-index:99;box-shadow:0 -3px 12px rgba(0,0,0,0.06);}
+.nav-btn{background:none;border:none;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:10px;font-weight:800;color:#9ca3af;cursor:pointer;padding:4px 8px;}
+.nav-btn.active{color:#15803d;}
+.nav-icon{font-size:20px;}
+.modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,0.45);z-index:1000;display:flex;align-items:flex-end;justify-content:center;}
+.modal-box{background:#fff;border-radius:22px 22px 0 0;padding:22px;width:100%;max-width:500px;max-height:92vh;overflow-y:auto;box-shadow:0 -8px 40px rgba(0,0,0,0.15);}
+.modal-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:18px;}
+.modal-title{font-weight:900;font-size:17px;color:#166534;}
+.modal-close{background:#f0faf4;border:none;color:#6b7280;border-radius:8px;width:32px;height:32px;cursor:pointer;font-size:16px;display:flex;align-items:center;justify-content:center;}
+.form-label{color:#374151;font-size:12px;font-weight:700;margin-bottom:5px;display:block;}
+.form-group{margin-bottom:12px;}
+input[type="text"],input[type="number"],input[type="date"],input[type="tel"],select{width:100%;background:#f9fafb;border:1.5px solid #d1fae5;border-radius:10px;padding:10px 13px;color:#1a2e1a;font-size:14px;outline:none;font-family:'Nunito',sans-serif;transition:border .2s;}
+input:focus,select:focus{border-color:#22c55e;background:#fff;}
+select{background:#f9fafb;}
+.type-tabs{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;margin-bottom:14px;}
+.type-tab{padding:9px 4px;border-radius:10px;border:2px solid #e5e7eb;cursor:pointer;font-weight:800;font-size:11px;background:#f9fafb;color:#6b7280;transition:all .2s;font-family:'Nunito',sans-serif;}
+.type-tab.active{background:#15803d;color:#fff;border-color:#15803d;}
+.color-dot{width:26px;height:26px;border-radius:50%;cursor:pointer;border:3px solid transparent;transition:border .2s;display:inline-block;}
+.color-dot.sel{border-color:#1a2e1a;}
+.btn-primary{width:100%;padding:13px;background:linear-gradient(135deg,#15803d,#22c55e);color:#fff;border:none;border-radius:12px;font-size:15px;font-weight:900;cursor:pointer;margin-top:6px;font-family:'Nunito',sans-serif;}
+.btn-danger{width:100%;padding:11px;background:linear-gradient(135deg,#dc2626,#ef4444);color:#fff;border:none;border-radius:12px;font-size:14px;font-weight:900;cursor:pointer;margin-top:6px;font-family:'Nunito',sans-serif;}
+.btn-secondary{width:100%;padding:11px;background:#f1f5f9;color:#374151;border:none;border-radius:12px;font-size:14px;font-weight:800;cursor:pointer;margin-top:8px;font-family:'Nunito',sans-serif;}
+.confirm-box{background:#fef2f2;border:1.5px solid #fecaca;border-radius:14px;padding:16px;margin-bottom:14px;text-align:center;}
+.confirm-title{font-weight:900;font-size:16px;color:#dc2626;margin-bottom:6px;}
+.confirm-sub{font-size:13px;color:#6b7280;line-height:1.5;}
+#toast{position:fixed;top:18px;left:50%;transform:translateX(-50%);background:#15803d;color:#fff;padding:10px 20px;border-radius:12px;font-size:13px;font-weight:800;z-index:9999;opacity:0;transition:opacity .3s;pointer-events:none;white-space:nowrap;}
+#loader{position:fixed;inset:0;background:#f0faf4;display:flex;flex-direction:column;align-items:center;justify-content:center;z-index:9999;}
+.loader-title{font-size:40px;font-weight:900;color:#15803d;margin-bottom:4px;}
+.loader-urdu{font-size:26px;color:#22c55e;margin-bottom:20px;}
+.loader-dot{width:12px;height:12px;background:#22c55e;border-radius:50%;animation:pulse 1s infinite;}
+@keyframes pulse{0%,100%{opacity:1;transform:scale(1);}50%{opacity:.4;transform:scale(.75);}}
+.hidden{display:none!important;}
+.tab-content{display:none;}
+.tab-content.active{display:block;}
+.empty{text-align:center;padding:36px 20px;color:#9ca3af;}
+.empty-icon{font-size:44px;margin-bottom:8px;}
+.filter-row{display:flex;gap:8px;margin-bottom:12px;overflow-x:auto;padding-bottom:4px;}
+.filter-btn{white-space:nowrap;border:none;border-radius:8px;padding:6px 12px;font-size:11px;font-weight:800;cursor:pointer;font-family:'Nunito',sans-serif;transition:all .2s;}
+.filter-btn.active{background:#15803d;color:#fff;}
+.filter-btn:not(.active){background:#f9fafb;color:#6b7280;border:1px solid #e5e7eb;}
+/* Statement modal extras */
+.stmt-summary-box{background:#f0fdf4;border:1.5px solid #bbf7d0;border-radius:14px;padding:16px;margin-bottom:14px;}
+.stmt-row{display:flex;justify-content:space-between;align-items:center;padding:6px 0;border-bottom:1px solid #dcfce7;}
+.stmt-row:last-child{border-bottom:none;}
+.date-range-row{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px;}
+.quick-range-row{display:flex;gap:6px;margin-bottom:12px;flex-wrap:wrap;}
+.quick-range-btn{background:#f0fdf4;color:#15803d;border:1.5px solid #bbf7d0;border-radius:8px;padding:6px 10px;font-size:11px;font-weight:800;cursor:pointer;font-family:'Nunito',sans-serif;}
+.quick-range-btn.active{background:#15803d;color:#fff;}
+/* Ledger item in contact detail */
+.ledger-item{display:flex;justify-content:space-between;align-items:center;padding:9px 0;border-bottom:1px solid #f0faf4;}
+.ledger-item:last-child{border-bottom:none;}
+</style>
+</head>
+<body>
+
+<div id="toast"></div>
+<div id="loader">
+  <div class="loader-title">Muhasba</div>
+  <div class="loader-urdu">محاسبہ</div>
+  <div class="loader-dot"></div>
+</div>
+
+<!-- Header -->
+<div class="header">
+  <div class="header-top">
+    <div><div class="app-title">Muhasba</div><div class="app-urdu">محاسبہ</div></div>
+    <div><div class="total-label">Total Balance</div><div class="total-amount" id="hdr-total">₹0</div></div>
+  </div>
+  <div class="stats-row">
+    <div class="stat-box"><div class="stat-label">This Month Credit</div><div class="stat-val" id="hdr-in">₹0</div></div>
+    <div class="stat-box"><div class="stat-label">This Month Debit</div><div class="stat-val" id="hdr-out">₹0</div></div>
+    <div class="stat-box"><div class="stat-label">Card Due</div><div class="stat-val" id="hdr-card">₹0</div></div>
+  </div>
+</div>
+
+<div class="alert alert-yellow hidden" id="alert-amanat"><span>⚠️ Trust Amount Pending Return</span><span id="alert-amanat-amt"></span></div>
+<div class="alert alert-red hidden" id="alert-dukaan"><span>🛒 Shop Credit Pending</span><span id="alert-dukaan-amt"></span></div>
+
+<div class="content">
+
+  <!-- DASHBOARD -->
+  <div class="tab-content active" id="tab-dashboard">
+    <div class="grid2">
+      <div class="mini-card" style="border-left:4px solid #22c55e;"><div class="mini-label">Personal</div><div class="mini-val" id="d-personal" style="color:#16a34a;">₹0</div></div>
+      <div class="mini-card" style="border-left:4px solid #f59e0b;"><div class="mini-label">Business / Shop</div><div class="mini-val" id="d-biz" style="color:#d97706;">₹0</div></div>
+    </div>
+    <div class="card" id="dash-cards-wrap" style="display:none;"><div class="card-title">💳 Credit Cards</div><div id="dash-cards-list"></div></div>
+    <div class="card" id="dash-cat-wrap" style="display:none;"><div class="card-title">📊 This Month Spending Breakdown</div><div id="dash-cat-list"></div></div>
+    <div class="card"><div class="card-title">🕐 Recent Transactions</div><div id="dash-recent"></div></div>
+  </div>
+
+  <!-- TRANSACTIONS -->
+  <div class="tab-content" id="tab-transactions">
+    <div class="section-top"><span class="section-title">All Transactions</span><span style="font-size:12px;color:#9ca3af;" id="tx-count">0 records</span></div>
+    <div class="filter-row">
+      <button class="filter-btn active" onclick="setFilter('all',this)">All</button>
+      <button class="filter-btn" onclick="setFilter('expense',this)">Debit</button>
+      <button class="filter-btn" onclick="setFilter('income',this)">Credit</button>
+      <button class="filter-btn" onclick="setFilter('udhar_dukaan',this)">Shop Credit</button>
+    </div>
+    <div id="all-txns"></div>
+  </div>
+
+  <!-- ACCOUNTS -->
+  <div class="tab-content" id="tab-accounts">
+    <div class="section-top"><span class="section-title">Bank Accounts</span><button class="btn-sm-add" onclick="openAccModal()">+ Account</button></div>
+    <div id="acc-list"></div>
+    <div class="section-top" style="margin-top:6px;"><span class="section-title" style="font-size:14px;">💳 Credit Cards</span><button class="btn-sm-red" onclick="openCardModal()">+ Card</button></div>
+    <div id="card-list"></div>
+    <div id="acc-empty" class="empty hidden"><div class="empty-icon">🏦</div>No accounts yet. Add one above.</div>
+  </div>
+
+  <!-- CONTACTS / PERSONAL LEDGER -->
+  <div class="tab-content" id="tab-contacts">
+    <div class="section-top"><span class="section-title">Personal Ledger</span><button class="btn-sm-add" onclick="openContactModal()">+ Contact</button></div>
+    <div id="contact-list"></div>
+    <div id="contact-empty" class="empty hidden"><div class="empty-icon">👤</div>No contacts yet. Add a contact to track personal transactions.</div>
+  </div>
+
+  <!-- RECEIVABLES / PAYABLES -->
+  <div class="tab-content" id="tab-amanat">
+    <div class="section-top"><span class="section-title">Receivables & Payables</span><button class="btn-sm-add" onclick="openAmModal()">+ Add</button></div>
+    <div class="grid2" style="margin-bottom:14px;">
+      <div class="mini-card" style="border-left:4px solid #7c3aed;"><div class="mini-label">Trust / Held Amount</div><div class="mini-val" id="am-total" style="color:#7c3aed;">₹0</div></div>
+      <div class="mini-card" style="border-left:4px solid #16a34a;"><div class="mini-label">Receivable (Lent)</div><div class="mini-val" id="ud-total" style="color:#16a34a;">₹0</div></div>
+    </div>
+    <div id="amanat-list"></div>
+    <div id="am-empty" class="empty hidden"><div class="empty-icon">🤝</div>No pending entries</div>
+    <div id="settled-section" style="display:none;margin-top:14px;">
+      <div style="font-size:11px;color:#9ca3af;font-weight:800;margin-bottom:8px;letter-spacing:1px;">✅ SETTLED</div>
+      <div id="settled-list"></div>
+    </div>
+  </div>
+</div>
+
+<button class="fab" onclick="openTxModal()">+</button>
+
+<div class="bottom-nav">
+  <button class="nav-btn active" onclick="switchTab('dashboard',this)"><span class="nav-icon">🏠</span>Home</button>
+  <button class="nav-btn" onclick="switchTab('transactions',this)"><span class="nav-icon">📋</span>Ledger</button>
+  <button class="nav-btn" onclick="switchTab('accounts',this)"><span class="nav-icon">🏦</span>Accounts</button>
+  <button class="nav-btn" onclick="switchTab('contacts',this)"><span class="nav-icon">👤</span>Contacts</button>
+  <button class="nav-btn" onclick="switchTab('amanat',this)"><span class="nav-icon">🤝</span>R&P</button>
+</div>
+
+<!-- ═══════════ MODALS ═══════════ -->
+
+<!-- TX Modal -->
+<div class="modal-overlay hidden" id="modal-tx">
+  <div class="modal-box" onclick="event.stopPropagation()">
+    <div class="modal-header"><span class="modal-title" id="tx-modal-title">New Transaction</span><button class="modal-close" onclick="closeModal('modal-tx')">✕</button></div>
+    <div class="type-tabs" id="tx-type-tabs">
+      <button class="type-tab active" onclick="setTxType('expense',this)">🔴 Debit</button>
+      <button class="type-tab" onclick="setTxType('income',this)">🟢 Credit</button>
+      <button class="type-tab" onclick="setTxType('udhar_dukaan',this)">🛒 Shop Credit</button>
+    </div>
+    <div class="form-group"><label class="form-label">Amount (₹)</label><input type="number" id="tx-amount" placeholder="0"/></div>
+    <div class="form-group" id="tx-cat-grp"><label class="form-label">Category</label><select id="tx-category"></select></div>
+    <div class="form-group" id="tx-pay-grp"><label class="form-label">Payment Method</label>
+      <select id="tx-paymethod" onchange="onPayChange()">
+        <option value="bank">🏦 Bank Account</option>
+        <option value="card">💳 Credit Card</option>
+        <option value="cash">💵 Cash</option>
+      </select>
+    </div>
+    <div class="form-group hidden" id="tx-acc-grp"><label class="form-label">Select Account</label><select id="tx-acc-ref"></select></div>
+    <div class="form-group hidden" id="tx-card-grp"><label class="form-label">Select Card</label><select id="tx-card-ref"></select></div>
+    <div class="form-group hidden" id="tx-dukaan-grp"><label class="form-label">Shop Name</label><input type="text" id="tx-dukaan-name" placeholder="e.g. Grocery Store, Medical Shop"/></div>
+    <div class="form-group" id="tx-contact-grp"><label class="form-label">Link Contact (Optional)</label><select id="tx-contact-ref"><option value="">-- No Contact --</option></select></div>
+    <div class="form-group" id="tx-note-grp"><label class="form-label">Note (Optional)</label><input type="text" id="tx-note" placeholder="Add a note..."/></div>
+    <div class="form-group"><label class="form-label">Date</label><input type="date" id="tx-date"/></div>
+    <button class="btn-primary" id="tx-save-btn" onclick="saveTx()">✓ Save Transaction</button>
+  </div>
+</div>
+
+<!-- Account Modal -->
+<div class="modal-overlay hidden" id="modal-account">
+  <div class="modal-box" onclick="event.stopPropagation()">
+    <div class="modal-header"><span class="modal-title" id="acc-modal-title">New Account</span><button class="modal-close" onclick="closeModal('modal-account')">✕</button></div>
+    <div class="form-group"><label class="form-label">Account Name</label><input type="text" id="acc-name" placeholder="e.g. HBL, Meezan, Jazz Cash"/></div>
+    <div class="form-group"><label class="form-label">Account Type</label><select id="acc-type"><option value="personal">Personal</option><option value="business">Business / Shop</option></select></div>
+    <div class="form-group"><label class="form-label">Current Balance (₹)</label><input type="number" id="acc-balance" placeholder="0"/></div>
+    <div class="form-group"><label class="form-label">Select Color</label>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:4px;" id="acc-colors">
+        <div class="color-dot sel" style="background:#22c55e;" data-color="#22c55e" onclick="pickColor('acc',this)"></div>
+        <div class="color-dot" style="background:#3b82f6;" data-color="#3b82f6" onclick="pickColor('acc',this)"></div>
+        <div class="color-dot" style="background:#f59e0b;" data-color="#f59e0b" onclick="pickColor('acc',this)"></div>
+        <div class="color-dot" style="background:#8b5cf6;" data-color="#8b5cf6" onclick="pickColor('acc',this)"></div>
+        <div class="color-dot" style="background:#ec4899;" data-color="#ec4899" onclick="pickColor('acc',this)"></div>
+        <div class="color-dot" style="background:#14b8a6;" data-color="#14b8a6" onclick="pickColor('acc',this)"></div>
+      </div>
+    </div>
+    <button class="btn-primary" id="acc-save-btn" onclick="saveAccount()">✓ Save Account</button>
+  </div>
+</div>
+
+<!-- Card Modal -->
+<div class="modal-overlay hidden" id="modal-card">
+  <div class="modal-box" onclick="event.stopPropagation()">
+    <div class="modal-header"><span class="modal-title" id="card-modal-title">New Credit Card</span><button class="modal-close" onclick="closeModal('modal-card')">✕</button></div>
+    <div class="form-group"><label class="form-label">Card Name</label><input type="text" id="card-name" placeholder="e.g. HBL Visa, MCB Card"/></div>
+    <div class="form-group"><label class="form-label">Credit Limit (₹)</label><input type="number" id="card-limit" placeholder="50000"/></div>
+    <div class="form-group"><label class="form-label">Amount Used</label><input type="number" id="card-used" placeholder="0"/></div>
+    <div class="form-group"><label class="form-label">Select Color</label>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:4px;" id="card-colors">
+        <div class="color-dot sel" style="background:#ef4444;" data-color="#ef4444" onclick="pickColor('card',this)"></div>
+        <div class="color-dot" style="background:#f97316;" data-color="#f97316" onclick="pickColor('card',this)"></div>
+        <div class="color-dot" style="background:#a855f7;" data-color="#a855f7" onclick="pickColor('card',this)"></div>
+        <div class="color-dot" style="background:#06b6d4;" data-color="#06b6d4" onclick="pickColor('card',this)"></div>
+        <div class="color-dot" style="background:#84cc16;" data-color="#84cc16" onclick="pickColor('card',this)"></div>
+      </div>
+    </div>
+    <button class="btn-primary" id="card-save-btn" onclick="saveCard()" style="background:linear-gradient(135deg,#dc2626,#ef4444);">✓ Save Card</button>
+  </div>
+</div>
+
+<!-- Contact Modal -->
+<div class="modal-overlay hidden" id="modal-contact">
+  <div class="modal-box" onclick="event.stopPropagation()">
+    <div class="modal-header"><span class="modal-title" id="contact-modal-title">New Contact</span><button class="modal-close" onclick="closeModal('modal-contact')">✕</button></div>
+    <div class="form-group"><label class="form-label">Full Name</label><input type="text" id="contact-name" placeholder="e.g. Ali Bhai, Suresh"/></div>
+    <div class="form-group"><label class="form-label">Phone (Optional)</label><input type="tel" id="contact-phone" placeholder="+92 300 0000000"/></div>
+    <div class="form-group"><label class="form-label">Note (Optional)</label><input type="text" id="contact-note" placeholder="e.g. Business partner, Supplier"/></div>
+    <button class="btn-primary" id="contact-save-btn" onclick="saveContact()">✓ Save Contact</button>
+  </div>
+</div>
+
+<!-- Amanat Modal -->
+<div class="modal-overlay hidden" id="modal-amanat">
+  <div class="modal-box" onclick="event.stopPropagation()">
+    <div class="modal-header"><span class="modal-title" id="am-modal-title">Receivable / Payable</span><button class="modal-close" onclick="closeModal('modal-amanat')">✕</button></div>
+    <div class="form-group"><label class="form-label">Type</label>
+      <select id="am-category"><option value="amanat">🤝 Trust / Held (Return Pending)</option><option value="udhar">💸 Lent (Receivable)</option></select>
+    </div>
+    <div class="form-group"><label class="form-label">Person Name</label><input type="text" id="am-person" placeholder="e.g. Ali Bhai, Suresh"/></div>
+    <div class="form-group"><label class="form-label">Amount (₹)</label><input type="number" id="am-amount" placeholder="0"/></div>
+    <div class="form-group"><label class="form-label">Note</label><input type="text" id="am-note" placeholder="Add details..."/></div>
+    <div class="form-group"><label class="form-label">Date</label><input type="date" id="am-date"/></div>
+    <button class="btn-primary" id="am-save-btn" onclick="saveAmanat()" style="background:linear-gradient(135deg,#7c3aed,#a855f7);">✓ Save</button>
+  </div>
+</div>
+
+<!-- Contact Detail + Statement Modal -->
+<div class="modal-overlay hidden" id="modal-contact-detail">
+  <div class="modal-box" onclick="event.stopPropagation()">
+    <div class="modal-header">
+      <span class="modal-title" id="cd-name">Contact</span>
+      <button class="modal-close" onclick="closeModal('modal-contact-detail')">✕</button>
+    </div>
+    <!-- Summary -->
+    <div class="stmt-summary-box">
+      <div style="display:flex;justify-content:space-between;margin-bottom:8px;">
+        <span style="font-size:12px;color:#6b7280;font-weight:700;">Total Credited (You Gave)</span>
+        <span style="font-weight:900;color:#16a34a;" id="cd-gave">₹0</span>
+      </div>
+      <div style="display:flex;justify-content:space-between;margin-bottom:8px;">
+        <span style="font-size:12px;color:#6b7280;font-weight:700;">Total Debited (They Gave)</span>
+        <span style="font-weight:900;color:#ef4444;" id="cd-received">₹0</span>
+      </div>
+      <div style="display:flex;justify-content:space-between;padding-top:8px;border-top:2px solid #bbf7d0;">
+        <span style="font-size:13px;color:#166534;font-weight:900;">Net Balance</span>
+        <span style="font-weight:900;font-size:16px;" id="cd-net">₹0</span>
+      </div>
+    </div>
+    <!-- Date Range Filter -->
+    <div style="font-size:12px;font-weight:800;color:#374151;margin-bottom:8px;">📅 Filter by Date Range</div>
+    <div class="quick-range-row">
+      <button class="quick-range-btn active" onclick="setStmtRange('all',this)">All Time</button>
+      <button class="quick-range-btn" onclick="setStmtRange('this_month',this)">This Month</button>
+      <button class="quick-range-btn" onclick="setStmtRange('last_month',this)">Last Month</button>
+      <button class="quick-range-btn" onclick="setStmtRange('this_year',this)">This Year</button>
+      <button class="quick-range-btn" onclick="setStmtRange('custom',this)">Custom</button>
+    </div>
+    <div class="date-range-row hidden" id="custom-range-row">
+      <div><label class="form-label">From Date</label><input type="date" id="stmt-from"/></div>
+      <div><label class="form-label">To Date</label><input type="date" id="stmt-to"/></div>
+    </div>
+    <button class="btn-settle" style="width:100%;margin-bottom:10px;padding:8px;" onclick="applyStmtFilter()">🔍 Apply Filter</button>
+    <!-- Ledger -->
+    <div style="font-size:11px;color:#6b7280;font-weight:800;letter-spacing:1px;margin-bottom:8px;">TRANSACTION HISTORY</div>
+    <div id="cd-ledger"></div>
+    <!-- Actions -->
+    <div style="display:flex;gap:8px;margin-top:14px;">
+      <button class="btn-primary" style="flex:1;" onclick="generatePDF()">📄 Download PDF</button>
+      <button class="btn-settle" style="flex:1;padding:13px;font-size:13px;" onclick="shareWhatsApp()">📤 WhatsApp</button>
+    </div>
+  </div>
+</div>
+
+<!-- Delete Confirm Modal -->
+<div class="modal-overlay hidden" id="modal-confirm">
+  <div class="modal-box" onclick="event.stopPropagation()">
+    <div class="modal-header"><span class="modal-title" style="color:#dc2626;">⚠️ Confirm Delete</span><button class="modal-close" onclick="closeModal('modal-confirm')">✕</button></div>
+    <div class="confirm-box"><div class="confirm-title">Are you sure?</div><div class="confirm-sub" id="confirm-msg"></div></div>
+    <button class="btn-danger" onclick="confirmDelete()">🗑️ Yes, Delete</button>
+    <button class="btn-secondary" onclick="closeModal('modal-confirm')">Cancel</button>
+  </div>
+</div>
+
+<!-- Settle Modal -->
+<div class="modal-overlay hidden" id="modal-settle">
+  <div class="modal-box" onclick="event.stopPropagation()">
+    <div class="modal-header"><span class="modal-title">💰 Clear Shop Credit</span><button class="modal-close" onclick="closeModal('modal-settle')">✕</button></div>
+    <div style="background:#f0fdf4;border-radius:12px;padding:14px;margin-bottom:14px;border:1px solid #bbf7d0;">
+      <div style="font-size:11px;color:#6b7280;margin-bottom:4px;">Shop Name</div>
+      <div style="font-weight:900;font-size:16px;" id="settle-name"></div>
+      <div style="font-size:22px;font-weight:900;color:#ef4444;margin-top:4px;" id="settle-amt"></div>
+    </div>
+    <div class="form-group"><label class="form-label">Pay From</label><select id="settle-acc-sel"><option value="">Mark as Paid (Cash)</option></select></div>
+    <button class="btn-primary" onclick="confirmSettle()">✓ Mark as Cleared</button>
+  </div>
+</div>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
+import { getFirestore, collection, addDoc, onSnapshot, doc, updateDoc, deleteDoc, query, orderBy }
+  from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
+
+if(window.location.protocol==="file:"){
+  document.getElementById("loader").style.display="none";
+  document.body.innerHTML='<div style="display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:100vh;background:#f0faf4;padding:30px;text-align:center;font-family:Nunito,sans-serif;"><div style="font-size:48px;font-weight:900;color:#15803d;margin-bottom:8px;">Muhasba</div><div style="font-size:22px;color:#22c55e;margin-bottom:24px;">محاسبہ</div><div style="background:#fff;border-radius:16px;padding:24px;border:1px solid #dcfce7;box-shadow:0 4px 20px rgba(0,0,0,0.08);max-width:380px;"><div style="font-size:28px;margin-bottom:12px;">⚠️</div><div style="font-weight:900;font-size:16px;color:#dc2626;margin-bottom:12px;">Direct File Open Nahi Chalega!</div><div style="font-size:13px;color:#6b7280;line-height:1.7;margin-bottom:16px;">Firebase ke liye internet server chahiye. Yeh file file:// se open ki hai.</div><div style="background:#f0fdf4;border-radius:12px;padding:16px;border:1px solid #bbf7d0;text-align:left;"><div style="font-weight:800;color:#166534;font-size:13px;margin-bottom:8px;">Solution — Netlify pe Free Deploy:</div><div style="font-size:12px;color:#374151;line-height:1.8;">1. netlify.com pe jaao<br>2. Google se login karo<br>3. Yeh HTML file drag and drop karo<br>4. Link milega — phone ya PC kahi se bhi open karo!</div></div></div></div>';
+  throw new Error("file:// not supported");
+}
+const fb = initializeApp({
+  apiKey:"AIzaSyAm8uJDtG_85Z1LyfBjoOCknLJN5F2-jCY",
+  authDomain:"muhasba-9a09e.firebaseapp.com",
+  projectId:"muhasba-9a09e",
+  storageBucket:"muhasba-9a09e.firebasestorage.app",
+  messagingSenderId:"398635109864",
+  appId:"1:398635109864:web:ec1a6261c99d126032285d"
+});
+const db = getFirestore(fb);
+
+const EXP = ["🛒 Grocery","🍔 Food","⛽ Fuel","🏠 Rent","💊 Medical","👗 Shopping","📱 Recharge","🎉 Entertainment","🚗 Transport","📦 Business Expense","Other"];
+const INC = ["💰 Personal Income","📦 Shop / Business Income","🤝 Received Back","Other Income"];
+
+let accs=[],cds=[],txs=[],ams=[],contacts=[];
+let accClr="#22c55e",cdClr="#ef4444",txType="expense";
+let editId=null,delId=null,delCol=null,settleT=null,txFilter="all";
+let activeContactId=null,stmtFromDate=null,stmtToDate=null,stmtRange="all";
+
+const fmt=n=>"₹"+Number(n||0).toLocaleString("en-IN");
+const today=()=>new Date().toISOString().split("T")[0];
+const thisM=()=>today().slice(0,7);
+const $=id=>document.getElementById(id);
+const set=(id,v)=>{const e=$(id);if(e)e.textContent=v;};
+
+function toast(m,clr="#15803d"){const t=$("toast");t.textContent=m;t.style.background=clr;t.style.opacity="1";setTimeout(()=>t.style.opacity="0",2400);}
+
+// Listeners
+onSnapshot(collection(db,"accounts"),s=>{accs=s.docs.map(d=>({id:d.id,...d.data()}));render();});
+onSnapshot(query(collection(db,"transactions"),orderBy("date","desc")),s=>{txs=s.docs.map(d=>({id:d.id,...d.data()}));render();$("loader").style.display="none";});
+onSnapshot(collection(db,"cards"),s=>{cds=s.docs.map(d=>({id:d.id,...d.data()}));render();});
+onSnapshot(collection(db,"amanat"),s=>{ams=s.docs.map(d=>({id:d.id,...d.data()}));render();});
+onSnapshot(collection(db,"contacts"),s=>{contacts=s.docs.map(d=>({id:d.id,...d.data()}));render();});
+
+function render(){
+  const totBal=accs.reduce((s,a)=>s+(+a.balance||0),0);
+  const perBal=accs.filter(a=>a.type==="personal").reduce((s,a)=>s+(+a.balance||0),0);
+  const bizBal=accs.filter(a=>a.type==="business").reduce((s,a)=>s+(+a.balance||0),0);
+  const cdDue=cds.reduce((s,c)=>s+(+c.used||0),0);
+  const mT=txs.filter(t=>t.date?.slice(0,7)===thisM());
+  const mIn=mT.filter(t=>t.type==="income").reduce((s,t)=>s+(+t.amount||0),0);
+  const mOut=mT.filter(t=>t.type==="expense"||t.type==="udhar_dukaan").reduce((s,t)=>s+(+t.amount||0),0);
+  const totAm=ams.filter(a=>a.category==="amanat"&&!a.settled).reduce((s,a)=>s+(+a.amount||0),0);
+  const totUd=ams.filter(a=>a.category==="udhar"&&!a.settled).reduce((s,a)=>s+(+a.amount||0),0);
+  const totDk=txs.filter(t=>t.type==="udhar_dukaan"&&!t.settled).reduce((s,t)=>s+(+t.amount||0),0);
+
+  set("hdr-total",fmt(totBal));set("hdr-in",fmt(mIn));set("hdr-out",fmt(mOut));set("hdr-card",fmt(cdDue));
+  set("d-personal",fmt(perBal));set("d-biz",fmt(bizBal));set("am-total",fmt(totAm));set("ud-total",fmt(totUd));
+
+  const aa=$("alert-amanat");totAm>0?(aa.classList.remove("hidden"),set("alert-amanat-amt",fmt(totAm))):aa.classList.add("hidden");
+  const ad=$("alert-dukaan");totDk>0?(ad.classList.remove("hidden"),set("alert-dukaan-amt",fmt(totDk))):ad.classList.add("hidden");
+
+  // Dashboard cards
+  const dcw=$("dash-cards-wrap");
+  if(cds.length>0){dcw.style.display="block";$("dash-cards-list").innerHTML=cds.map(c=>{const p=c.limit>0?Math.min(100,((+c.used||0)/(+c.limit))*100):0;return`<div style="margin-bottom:10px;"><div style="display:flex;justify-content:space-between;margin-bottom:3px;"><span style="font-size:13px;font-weight:800;color:${c.color};">${c.name}</span><span style="font-size:12px;color:${p>70?"#ef4444":"#6b7280"};">${fmt(c.used)} / ${fmt(c.limit)}</span></div><div class="prog-wrap"><div class="prog-fill" style="width:${p}%;background:${p>70?"#ef4444":c.color};"></div></div></div>`;}).join("");}else dcw.style.display="none";
+
+  // Category breakdown
+  const catD=EXP.map(cat=>({cat,tot:mT.filter(t=>(t.type==="expense"||t.type==="udhar_dukaan")&&t.category===cat).reduce((s,t)=>s+(+t.amount||0),0)})).filter(x=>x.tot>0).sort((a,b)=>b.tot-a.tot);
+  const cw=$("dash-cat-wrap");
+  if(catD.length>0){cw.style.display="block";$("dash-cat-list").innerHTML=catD.slice(0,5).map(({cat,tot})=>{const p=mOut>0?(tot/mOut)*100:0;return`<div style="margin-bottom:9px;"><div style="display:flex;justify-content:space-between;margin-bottom:3px;"><span style="font-size:12px;color:#374151;">${cat}</span><span style="font-size:12px;font-weight:800;color:#ef4444;">${fmt(tot)}</span></div><div class="prog-wrap"><div class="prog-fill" style="width:${p}%;background:#ef4444;"></div></div></div>`;}).join("");}else cw.style.display="none";
+
+  $("dash-recent").innerHTML=txs.length===0?`<div class="empty"><div class="empty-icon">📭</div>No transactions yet</div>`:txs.slice(0,5).map(miniTH).join("");
+
+  // All txns
+  const fil=txFilter==="all"?txs:txs.filter(t=>t.type===txFilter);
+  set("tx-count",txs.length+" records");
+  $("all-txns").innerHTML=fil.length===0?`<div class="empty"><div class="empty-icon">📭</div>No entries</div>`:fil.map(fullTH).join("");
+
+  // Accounts
+  $("acc-list").innerHTML=accs.map(a=>`<div class="acc-card" style="border-left:4px solid ${a.color};"><div class="acc-main"><div><div class="acc-name" style="color:${a.color};">${a.name}</div><span class="badge ${a.type==="business"?"badge-orange":"badge-blue"}">${a.type==="business"?"Business":"Personal"}</span></div><div class="acc-bal" style="color:${a.color};">${fmt(a.balance)}</div></div><div class="acc-actions"><button class="btn-edit" onclick="editAcc('${a.id}')">✏️ Edit</button><button class="btn-del" onclick="askDel('${a.id}','accounts','${a.name}')">🗑️ Delete</button></div></div>`).join("")||"";
+  $("card-list").innerHTML=cds.map(c=>{const p=c.limit>0?Math.min(100,((+c.used||0)/(+c.limit))*100):0;const av=(+c.limit||0)-(+c.used||0);return`<div style="background:#fff;border-radius:14px;padding:13px 15px;margin-bottom:10px;border-left:4px solid ${c.color};border:1px solid #dcfce7;box-shadow:0 2px 6px rgba(0,0,0,0.04);"><div style="display:flex;justify-content:space-between;margin-bottom:6px;"><span style="font-weight:900;color:${c.color};">${c.name}</span><span style="font-size:12px;color:#6b7280;">Limit: ${fmt(c.limit)}</span></div><div class="prog-wrap"><div class="prog-fill" style="width:${p}%;background:${p>70?"#ef4444":c.color};"></div></div><div style="display:flex;justify-content:space-between;margin:4px 0 8px;"><span style="font-size:12px;color:#ef4444;">Used: ${fmt(c.used)}</span><span style="font-size:12px;color:#16a34a;">Available: ${fmt(av)}</span></div><div style="display:flex;gap:6px;"><button class="btn-edit" onclick="editCd('${c.id}')">✏️ Edit</button><button class="btn-del" onclick="askDel('${c.id}','cards','${c.name}')">🗑️ Delete</button></div></div>`;}).join("")||"";
+  $("acc-empty").classList.toggle("hidden",accs.length>0||cds.length>0);
+
+  // Contacts
+  renderContacts();
+
+  // Amanat
+  const act=ams.filter(a=>!a.settled),stl=ams.filter(a=>a.settled);
+  $("am-empty").classList.toggle("hidden",act.length>0||stl.length>0);
+  $("amanat-list").innerHTML=act.map(a=>`<div class="am-item"><div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:8px;"><div><div style="font-weight:900;font-size:14px;color:#1a2e1a;">${a.person}</div><div style="font-size:11px;color:#9ca3af;margin-top:2px;">${a.category==="amanat"?"🤝 Trust / Held":"💸 Lent (Receivable)"} · ${a.date||""}</div>${a.note?`<div style="font-size:11px;color:#6b7280;margin-top:1px;">${a.note}</div>`:""}</div><span style="font-weight:900;font-size:17px;color:${a.category==="amanat"?"#7c3aed":"#16a34a"};">${fmt(a.amount)}</span></div><div style="display:flex;gap:6px;flex-wrap:wrap;"><button class="btn-settle" onclick="settleAm('${a.id}')">✓ Settle</button><button class="btn-edit" onclick="editAm('${a.id}')">✏️ Edit</button><button class="btn-del" onclick="askDel('${a.id}','amanat','${a.person}')">🗑️ Delete</button></div></div>`).join("")||"";
+  const ss=$("settled-section");
+  if(stl.length>0){ss.style.display="block";$("settled-list").innerHTML=stl.map(a=>`<div style="background:#f9fafb;border-radius:10px;padding:9px 12px;margin-bottom:6px;display:flex;justify-content:space-between;opacity:.55;"><span style="font-size:12px;color:#6b7280;">${a.person} · ${a.category==="amanat"?"Trust":"Lent"}</span><span style="font-size:12px;color:#6b7280;">${fmt(a.amount)}</span></div>`).join("");}else ss.style.display="none";
+}
+
+function renderContacts(){
+  const el=$("contact-list");
+  $("contact-empty").classList.toggle("hidden",contacts.length>0);
+  if(contacts.length===0){el.innerHTML="";return;}
+  el.innerHTML=contacts.map(c=>{
+    const cTxs=txs.filter(t=>t.contactId===c.id);
+    const gave=cTxs.filter(t=>t.type==="income"||t.type==="expense").reduce((s,t)=>t.type==="income"?s+(+t.amount||0):s,0);
+    const received=cTxs.filter(t=>t.type==="expense").reduce((s,t)=>s+(+t.amount||0),0);
+    const net=gave-received;
+    const initials=c.name.split(" ").map(w=>w[0]).join("").toUpperCase().slice(0,2);
+    return`<div class="contact-card">
+      <div style="display:flex;align-items:center;gap:12px;margin-bottom:10px;">
+        <div class="contact-avatar">${initials}</div>
+        <div style="flex:1;">
+          <div style="font-weight:900;font-size:15px;color:#1a2e1a;">${c.name}</div>
+          ${c.phone?`<div style="font-size:11px;color:#9ca3af;">${c.phone}</div>`:""}
+          ${c.note?`<div style="font-size:11px;color:#6b7280;">${c.note}</div>`:""}
+        </div>
+        <div style="text-align:right;">
+          <div style="font-size:10px;color:#6b7280;font-weight:700;">Net Balance</div>
+          <div style="font-weight:900;font-size:16px;color:${net>=0?"#16a34a":"#ef4444"};">${fmt(Math.abs(net))}</div>
+          <div style="font-size:10px;color:${net>=0?"#16a34a":"#ef4444"};font-weight:700;">${net>=0?"You Receive":"You Owe"}</div>
+        </div>
+      </div>
+      <div style="display:flex;gap:6px;flex-wrap:wrap;">
+        <button class="btn-primary" style="flex:1;padding:8px;font-size:12px;" onclick="openContactDetail('${c.id}')">📊 Statement</button>
+        <button class="btn-edit" onclick="editContact('${c.id}')">✏️ Edit</button>
+        <button class="btn-del" onclick="askDel('${c.id}','contacts','${c.name}')">🗑️ Delete</button>
+      </div>
+    </div>`;
+  }).join("");
+}
+
+function miniTH(t){
+  const isI=t.type==="income";const isU=t.type==="udhar_dukaan";
+  const ctact=t.contactId?contacts.find(c=>c.id===t.contactId):"";
+  return`<div class="tx-item"><div class="tx-row"><div style="flex:1;"><div class="tx-cat">${t.category||""}${isU&&!t.settled?`<span class="badge badge-orange">Pending</span>`:isU&&t.settled?`<span class="badge badge-green">✓ Cleared</span>`:""}</div><div class="tx-sub">${t.payMethod||""} ${t.note?"· "+t.note:""} ${ctact?"· 👤 "+ctact.name:""} · ${t.date||""}</div></div><span class="${isI?"tx-amt-pos":"tx-amt-neg"}">${isI?"+":"-"}${fmt(t.amount)}</span></div></div>`;
+}
+
+function fullTH(t){
+  const isI=t.type==="income";const isU=t.type==="udhar_dukaan";
+  const ctact=t.contactId?contacts.find(c=>c.id===t.contactId):null;
+  return`<div class="tx-item"><div class="tx-row"><div style="flex:1;"><div class="tx-cat">${t.category||""}${isU&&!t.settled?`<span class="badge badge-orange">Pending</span>`:isU&&t.settled?`<span class="badge badge-green">✓ Cleared</span>`:""}</div><div class="tx-sub">${t.payMethod||""} ${t.note?"· "+t.note:""} ${ctact?"· 👤 "+ctact.name:""} · ${t.date||""}</div></div><span class="${isI?"tx-amt-pos":"tx-amt-neg"}">${isI?"+":"-"}${fmt(t.amount)}</span></div><div class="tx-actions">${isU&&!t.settled?`<button class="btn-settle" onclick="openSettle('${t.id}')">💰 Clear</button>`:""}<button class="btn-edit" onclick="editTx('${t.id}')">✏️ Edit</button><button class="btn-del" onclick="askDel('${t.id}','transactions','This transaction')">🗑️ Delete</button></div></div>`;
+}
+
+// ── Contact Detail / Statement ───────────────────────────────────
+window.openContactDetail=function(cid){
+  activeContactId=cid; stmtRange="all"; stmtFromDate=null; stmtToDate=null;
+  const c=contacts.find(x=>x.id===cid); if(!c) return;
+  set("cd-name","👤 "+c.name);
+  document.querySelectorAll(".quick-range-btn").forEach((b,i)=>b.classList.toggle("active",i===0));
+  $("custom-range-row").classList.add("hidden");
+  renderStmt();
+  window.openModal("modal-contact-detail");
+};
+
+function getStmtTxs(){
+  let filtered=txs.filter(t=>t.contactId===activeContactId);
+  if(stmtRange==="this_month"){const m=thisM();filtered=filtered.filter(t=>t.date?.slice(0,7)===m);}
+  else if(stmtRange==="last_month"){const d=new Date();d.setMonth(d.getMonth()-1);const m=d.toISOString().slice(0,7);filtered=filtered.filter(t=>t.date?.slice(0,7)===m);}
+  else if(stmtRange==="this_year"){const y=today().slice(0,4);filtered=filtered.filter(t=>t.date?.slice(0,4)===y);}
+  else if(stmtRange==="custom"&&stmtFromDate&&stmtToDate){filtered=filtered.filter(t=>t.date>=stmtFromDate&&t.date<=stmtToDate);}
+  return filtered.sort((a,b)=>a.date>b.date?1:-1);
+}
+
+function renderStmt(){
+  const stTxs=getStmtTxs();
+  const gave=stTxs.filter(t=>t.type==="income").reduce((s,t)=>s+(+t.amount||0),0);
+  const recv=stTxs.filter(t=>t.type==="expense").reduce((s,t)=>s+(+t.amount||0),0);
+  const net=gave-recv;
+  set("cd-gave",fmt(gave)); set("cd-received",fmt(recv));
+  const netEl=$("cd-net"); netEl.textContent=fmt(Math.abs(net));
+  netEl.style.color=net>=0?"#16a34a":"#ef4444";
+  $("cd-ledger").innerHTML=stTxs.length===0?`<div class="empty"><div class="empty-icon">📭</div>No transactions in this range</div>`:stTxs.map(t=>{
+    const isI=t.type==="income";
+    return`<div class="ledger-item"><div><div style="font-size:13px;font-weight:700;color:#1a2e1a;">${t.category||""}</div><div style="font-size:11px;color:#9ca3af;">${t.date||""} ${t.note?"· "+t.note:""}</div></div><span style="font-weight:900;font-size:14px;color:${isI?"#16a34a":"#ef4444"};">${isI?"+":"-"}${fmt(t.amount)}</span></div>`;
+  }).join("");
+}
+
+window.setStmtRange=function(range,btn){
+  stmtRange=range;
+  document.querySelectorAll(".quick-range-btn").forEach(b=>b.classList.remove("active"));
+  btn.classList.add("active");
+  $("custom-range-row").classList.toggle("hidden",range!=="custom");
+  if(range!=="custom") renderStmt();
+};
+
+window.applyStmtFilter=function(){
+  if(stmtRange==="custom"){ stmtFromDate=$("stmt-from").value; stmtToDate=$("stmt-to").value; }
+  renderStmt();
+};
+
+// PDF Generation
+window.generatePDF=function(){
+  const c=contacts.find(x=>x.id===activeContactId); if(!c) return;
+  const stTxs=getStmtTxs();
+  const gave=stTxs.filter(t=>t.type==="income").reduce((s,t)=>s+(+t.amount||0),0);
+  const recv=stTxs.filter(t=>t.type==="expense").reduce((s,t)=>s+(+t.amount||0),0);
+  const net=gave-recv;
+  const {jsPDF}=window.jspdf;
+  const pdf=new jsPDF({orientation:"portrait",unit:"mm",format:"a4"});
+  const W=210,pad=20;
+  let y=20;
+
+  // Header bar
+  pdf.setFillColor(21,128,61);
+  pdf.rect(0,0,W,40,"F");
+  pdf.setTextColor(255,255,255);
+  pdf.setFontSize(20);pdf.setFont("helvetica","bold");
+  pdf.text("MUHASBA",pad,18);
+  pdf.setFontSize(10);pdf.setFont("helvetica","normal");
+  pdf.text("Personal Ledger Statement",pad,26);
+  pdf.setFontSize(9);
+  pdf.text("Generated: "+new Date().toLocaleDateString("en-IN",{day:"2-digit",month:"short",year:"numeric"}),pad,33);
+  y=52;
+
+  // Contact info
+  pdf.setFillColor(240,250,244);
+  pdf.roundedRect(pad,y,W-pad*2,24,3,3,"F");
+  pdf.setTextColor(22,101,52);pdf.setFontSize(13);pdf.setFont("helvetica","bold");
+  pdf.text("👤  "+c.name,pad+6,y+9);
+  if(c.phone){pdf.setFontSize(9);pdf.setFont("helvetica","normal");pdf.setTextColor(107,114,128);pdf.text("Phone: "+c.phone,pad+6,y+17);}
+  // Range
+  pdf.setFontSize(9);pdf.setTextColor(107,114,128);
+  let rangeLabel="All Time";
+  if(stmtRange==="this_month")rangeLabel="This Month";
+  else if(stmtRange==="last_month")rangeLabel="Last Month";
+  else if(stmtRange==="this_year")rangeLabel="This Year";
+  else if(stmtRange==="custom"&&stmtFromDate&&stmtToDate)rangeLabel=stmtFromDate+" to "+stmtToDate;
+  pdf.text("Period: "+rangeLabel,W-pad-50,y+9);
+  y+=34;
+
+  // Summary box
+  pdf.setFillColor(255,255,255);
+  pdf.setDrawColor(187,247,208);pdf.setLineWidth(0.5);
+  pdf.roundedRect(pad,y,W-pad*2,38,3,3,"FD");
+  pdf.setFontSize(10);pdf.setFont("helvetica","bold");pdf.setTextColor(22,101,52);
+  pdf.text("SUMMARY",pad+6,y+9);
+  pdf.setFont("helvetica","normal");pdf.setFontSize(9);
+  pdf.setTextColor(107,114,128);pdf.text("Total Credited (You Gave):",pad+6,y+18);
+  pdf.setTextColor(22,163,74);pdf.setFont("helvetica","bold");pdf.text(fmt(gave),W-pad-6,y+18,{align:"right"});
+  pdf.setTextColor(107,114,128);pdf.setFont("helvetica","normal");pdf.text("Total Debited (They Gave):",pad+6,y+25);
+  pdf.setTextColor(239,68,68);pdf.setFont("helvetica","bold");pdf.text(fmt(recv),W-pad-6,y+25,{align:"right"});
+  pdf.setDrawColor(187,247,208);pdf.setLineWidth(0.3);pdf.line(pad+4,y+29,W-pad-4,y+29);
+  pdf.setFontSize(11);pdf.setFont("helvetica","bold");
+  pdf.setTextColor(22,101,52);pdf.text("Net Balance:",pad+6,y+35);
+  if(net>=0){pdf.setTextColor(22,163,74);}else{pdf.setTextColor(239,68,68);}
+  pdf.text((net>=0?"You Receive: ":"You Owe: ")+fmt(Math.abs(net)),W-pad-6,y+35,{align:"right"});
+  y+=48;
+
+  // Transactions header
+  pdf.setFillColor(21,128,61);
+  pdf.rect(pad,y,W-pad*2,8,"F");
+  pdf.setTextColor(255,255,255);pdf.setFontSize(8);pdf.setFont("helvetica","bold");
+  pdf.text("DATE",pad+4,y+5.5);
+  pdf.text("CATEGORY",pad+28,y+5.5);
+  pdf.text("NOTE",pad+80,y+5.5);
+  pdf.text("TYPE",pad+130,y+5.5);
+  pdf.text("AMOUNT",W-pad-4,y+5.5,{align:"right"});
+  y+=10;
+
+  // Transaction rows
+  stTxs.forEach((t,i)=>{
+    if(y>270){pdf.addPage();y=20;}
+    const isI=t.type==="income";
+    pdf.setFillColor(i%2===0?249,250,251:255,255,255);
+    pdf.rect(pad,y-1,W-pad*2,8,"F");
+    pdf.setFontSize(8);pdf.setFont("helvetica","normal");pdf.setTextColor(55,65,81);
+    pdf.text(t.date||"",pad+4,y+4.5);
+    pdf.text((t.category||"").replace(/[^\x20-\x7E]/g,"").trim().slice(0,18),pad+28,y+4.5);
+    pdf.text((t.note||"").slice(0,22),pad+80,y+4.5);
+    pdf.setTextColor(isI?22:239,isI?163:68,isI?74:68);
+    pdf.setFont("helvetica","bold");
+    pdf.text(isI?"Credit":"Debit",pad+130,y+4.5);
+    pdf.text((isI?"+":"-")+fmt(t.amount),W-pad-4,y+4.5,{align:"right"});
+    y+=8;
+  });
+
+  if(stTxs.length===0){pdf.setFontSize(10);pdf.setTextColor(156,163,175);pdf.text("No transactions in selected period",W/2,y+10,{align:"center"});}
+
+  // Footer
+  y+=10;
+  pdf.setDrawColor(187,247,208);pdf.setLineWidth(0.5);pdf.line(pad,y,W-pad,y);y+=6;
+  pdf.setFontSize(8);pdf.setTextColor(156,163,175);pdf.setFont("helvetica","normal");
+  pdf.text("Generated by Muhasba App — محاسبہ",W/2,y,{align:"center"});
+
+  pdf.save("Muhasba_"+c.name.replace(/\s+/g,"_")+"_Statement.pdf");
+  toast("📄 PDF Downloaded!");
+};
+
+// WhatsApp Share
+window.shareWhatsApp=function(){
+  const c=contacts.find(x=>x.id===activeContactId); if(!c) return;
+  const stTxs=getStmtTxs();
+  const gave=stTxs.filter(t=>t.type==="income").reduce((s,t)=>s+(+t.amount||0),0);
+  const recv=stTxs.filter(t=>t.type==="expense").reduce((s,t)=>s+(+t.amount||0),0);
+  const net=gave-recv;
+  let msg=`📊 *MUHASBA — Statement*\n👤 *${c.name}*\n📅 ${new Date().toLocaleDateString("en-IN")}\n\n`;
+  msg+=`✅ *Total Credited (I Gave):* ${fmt(gave)}\n`;
+  msg+=`🔴 *Total Debited (They Gave):* ${fmt(recv)}\n`;
+  msg+=`━━━━━━━━━━━━━━━\n`;
+  msg+=`💰 *Net Balance:* ${net>=0?"I Receive: ":"I Owe: "}${fmt(Math.abs(net))}\n\n`;
+  msg+=`📋 *Transactions:*\n`;
+  stTxs.slice(-10).forEach(t=>{ msg+=`• ${t.date} — ${(t.category||"").replace(/[^\x20-\x7E]/g,"").trim()} — ${t.type==="income"?"+":"-"}${fmt(t.amount)}\n`; });
+  msg+=`\n_Sent via Muhasba App_`;
+  const url="https://wa.me/?text="+encodeURIComponent(msg);
+  window.open(url,"_blank");
+};
+
+// ── TX ──────────────────────────────────────────────────────────
+function populateCats(){const c=txType==="income"?INC:EXP;$("tx-category").innerHTML=c.map(x=>`<option>${x}</option>`).join("");}
+function populateDDs(){
+  $("tx-acc-ref").innerHTML=`<option value="">Select Account</option>`+accs.map(a=>`<option value="${a.id}">${a.name} (${fmt(a.balance)})</option>`).join("");
+  $("tx-card-ref").innerHTML=`<option value="">Select Card</option>`+cds.map(c=>`<option value="${c.id}">${c.name}</option>`).join("");
+  $("tx-contact-ref").innerHTML=`<option value="">-- No Contact --</option>`+contacts.map(c=>`<option value="${c.id}">${c.name}</option>`).join("");
+}
+function applyTxUI(){const u=txType==="udhar_dukaan";$("tx-pay-grp").style.display=u?"none":"block";$("tx-dukaan-grp").classList.toggle("hidden",!u);$("tx-cat-grp").style.display=u?"none":"block";$("tx-note-grp").style.display=u?"none":"block";if(u){$("tx-acc-grp").classList.add("hidden");$("tx-card-grp").classList.add("hidden");}}
+function setClrPicker(prefix,color){document.querySelectorAll(`#${prefix}-colors .color-dot`).forEach(d=>d.classList.toggle("sel",d.dataset.color===color));if(prefix==="acc")accClr=color;else cdClr=color;}
+
+window.switchTab=(n,b)=>{document.querySelectorAll(".tab-content").forEach(t=>t.classList.remove("active"));$("tab-"+n).classList.add("active");document.querySelectorAll(".nav-btn").forEach(x=>x.classList.remove("active"));b.classList.add("active");};
+window.openModal=id=>$(id).classList.remove("hidden");
+window.closeModal=id=>$(id).classList.add("hidden");
+window.pickColor=(p,el)=>{document.querySelectorAll(`#${p}-colors .color-dot`).forEach(d=>d.classList.remove("sel"));el.classList.add("sel");if(p==="acc")accClr=el.dataset.color;else cdClr=el.dataset.color;};
+window.setFilter=(f,b)=>{txFilter=f;document.querySelectorAll(".filter-btn").forEach(x=>x.classList.remove("active"));b.classList.add("active");render();};
+window.onPayChange=()=>{const pm=$("tx-paymethod")?.value;$("tx-acc-grp").classList.toggle("hidden",pm!=="bank");$("tx-card-grp").classList.toggle("hidden",pm!=="card");};
+
+window.openTxModal=()=>{editId=null;txType="expense";$("tx-modal-title").textContent="New Transaction";$("tx-save-btn").textContent="✓ Save Transaction";$("tx-amount").value="";$("tx-note").value="";$("tx-dukaan-name").value="";$("tx-date").value=today();$("tx-type-tabs").style.display="grid";document.querySelectorAll(".type-tab").forEach((b,i)=>b.classList.toggle("active",i===0));populateCats();populateDDs();applyTxUI();window.onPayChange();window.openModal("modal-tx");};
+window.setTxType=(t,b)=>{txType=t;document.querySelectorAll(".type-tab").forEach(x=>x.classList.remove("active"));b.classList.add("active");populateCats();applyTxUI();window.onPayChange();};
+window.editTx=id=>{const t=txs.find(x=>x.id===id);if(!t)return;editId=id;txType=t.type||"expense";$("tx-modal-title").textContent="Edit Transaction";$("tx-save-btn").textContent="✓ Update";$("tx-amount").value=t.amount||"";$("tx-note").value=t.note||"";$("tx-dukaan-name").value=t.note||"";$("tx-date").value=t.date||today();$("tx-type-tabs").style.display="none";populateCats();populateDDs();[...($("tx-category").options)].forEach(o=>{if(o.value===t.category)o.selected=true;});[...($("tx-paymethod").options)].forEach(o=>{if(o.value===t.payMethod)o.selected=true;});if(t.accRef)[...($("tx-acc-ref").options)].forEach(o=>{if(o.value===t.accRef)o.selected=true;});if(t.cardRef)[...($("tx-card-ref").options)].forEach(o=>{if(o.value===t.cardRef)o.selected=true;});if(t.contactId)[...($("tx-contact-ref").options)].forEach(o=>{if(o.value===t.contactId)o.selected=true;});applyTxUI();window.onPayChange();window.openModal("modal-tx");};
+window.saveTx=async()=>{const amt=+$("tx-amount").value;if(!amt)return;const date=$("tx-date").value;let d={type:txType,amount:amt,date,contactId:$("tx-contact-ref").value||null};if(txType==="udhar_dukaan"){d.category="🛒 Shop Credit";d.note=$("tx-dukaan-name").value;d.payMethod="Shop Credit";d.settled=false;}else{d.category=$("tx-category").value;d.payMethod=$("tx-paymethod").value;d.note=$("tx-note").value;if(d.payMethod==="bank"){const ai=$("tx-acc-ref").value;if(ai){d.accRef=ai;if(!editId){const a=accs.find(x=>x.id===ai);if(a)await updateDoc(doc(db,"accounts",ai),{balance:(+a.balance||0)+(txType==="income"?amt:-amt)});}}}if(d.payMethod==="card"){const ci=$("tx-card-ref").value;if(ci){d.cardRef=ci;if(!editId){const c=cds.find(x=>x.id===ci);if(c)await updateDoc(doc(db,"cards",ci),{used:(+c.used||0)+amt});}}}}if(editId){await updateDoc(doc(db,"transactions",editId),d);toast("✅ Transaction updated!");}else{await addDoc(collection(db,"transactions"),{...d,createdAt:new Date().toISOString()});toast("✅ Transaction saved!");}window.closeModal("modal-tx");editId=null;};
+
+// Account
+window.openAccModal=()=>{editId=null;$("acc-modal-title").textContent="New Account";$("acc-save-btn").textContent="✓ Save Account";$("acc-name").value="";$("acc-balance").value="";$("acc-type").value="personal";setClrPicker("acc","#22c55e");window.openModal("modal-account");};
+window.editAcc=id=>{const a=accs.find(x=>x.id===id);if(!a)return;editId=id;$("acc-modal-title").textContent="Edit Account";$("acc-save-btn").textContent="✓ Update";$("acc-name").value=a.name;$("acc-balance").value=a.balance||0;$("acc-type").value=a.type||"personal";setClrPicker("acc",a.color||"#22c55e");window.openModal("modal-account");};
+window.saveAccount=async()=>{const n=$("acc-name").value.trim();if(!n)return;const d={name:n,type:$("acc-type").value,balance:+$("acc-balance").value||0,color:accClr};if(editId){await updateDoc(doc(db,"accounts",editId),d);toast("✅ Account updated!");}else{await addDoc(collection(db,"accounts"),d);toast("✅ Account added!");}window.closeModal("modal-account");editId=null;};
+
+// Card
+window.openCardModal=()=>{editId=null;$("card-modal-title").textContent="New Credit Card";$("card-save-btn").textContent="✓ Save Card";$("card-name").value="";$("card-limit").value="";$("card-used").value="";setClrPicker("card","#ef4444");window.openModal("modal-card");};
+window.editCd=id=>{const c=cds.find(x=>x.id===id);if(!c)return;editId=id;$("card-modal-title").textContent="Edit Card";$("card-save-btn").textContent="✓ Update";$("card-name").value=c.name;$("card-limit").value=c.limit||0;$("card-used").value=c.used||0;setClrPicker("card",c.color||"#ef4444");window.openModal("modal-card");};
+window.saveCard=async()=>{const n=$("card-name").value.trim();if(!n)return;const d={name:n,limit:+$("card-limit").value||0,used:+$("card-used").value||0,color:cdClr};if(editId){await updateDoc(doc(db,"cards",editId),d);toast("✅ Card updated!");}else{await addDoc(collection(db,"cards"),d);toast("✅ Card added!");}window.closeModal("modal-card");editId=null;};
+
+// Contact
+window.openContactModal=()=>{editId=null;$("contact-modal-title").textContent="New Contact";$("contact-save-btn").textContent="✓ Save Contact";$("contact-name").value="";$("contact-phone").value="";$("contact-note").value="";window.openModal("modal-contact");};
+window.editContact=id=>{const c=contacts.find(x=>x.id===id);if(!c)return;editId=id;$("contact-modal-title").textContent="Edit Contact";$("contact-save-btn").textContent="✓ Update";$("contact-name").value=c.name;$("contact-phone").value=c.phone||"";$("contact-note").value=c.note||"";window.openModal("modal-contact");};
+window.saveContact=async()=>{const n=$("contact-name").value.trim();if(!n)return;const d={name:n,phone:$("contact-phone").value,note:$("contact-note").value};if(editId){await updateDoc(doc(db,"contacts",editId),d);toast("✅ Contact updated!");}else{await addDoc(collection(db,"contacts"),d);toast("✅ Contact added!");}window.closeModal("modal-contact");editId=null;};
+
+// Amanat
+window.openAmModal=()=>{editId=null;$("am-modal-title").textContent="Receivable / Payable";$("am-save-btn").textContent="✓ Save";$("am-person").value="";$("am-amount").value="";$("am-note").value="";$("am-date").value=today();window.openModal("modal-amanat");};
+window.editAm=id=>{const a=ams.find(x=>x.id===id);if(!a)return;editId=id;$("am-modal-title").textContent="Edit Entry";$("am-save-btn").textContent="✓ Update";$("am-category").value=a.category;$("am-person").value=a.person||"";$("am-amount").value=a.amount||"";$("am-note").value=a.note||"";$("am-date").value=a.date||today();window.openModal("modal-amanat");};
+window.saveAmanat=async()=>{const p=$("am-person").value.trim();const amt=+$("am-amount").value;if(!p||!amt)return;const d={category:$("am-category").value,person:p,amount:amt,note:$("am-note").value,date:$("am-date").value,settled:false};if(editId){await updateDoc(doc(db,"amanat",editId),d);toast("✅ Updated!");}else{await addDoc(collection(db,"amanat"),{...d,createdAt:new Date().toISOString()});toast("✅ Added!");}window.closeModal("modal-amanat");editId=null;};
+window.settleAm=async id=>{await updateDoc(doc(db,"amanat",id),{settled:true,settledAt:new Date().toISOString()});toast("✅ Settled!");};
+
+// Delete
+window.askDel=(id,col,label)=>{delId=id;delCol=col;$("confirm-msg").textContent=`"${label}" will be permanently deleted. This cannot be undone.`;window.openModal("modal-confirm");};
+window.confirmDelete=async()=>{if(!delId||!delCol)return;await deleteDoc(doc(db,delCol,delId));toast("🗑️ Deleted!");window.closeModal("modal-confirm");delId=null;delCol=null;};
+
+// Settle shop credit
+window.openSettle=id=>{settleT=txs.find(t=>t.id===id);if(!settleT)return;$("settle-name").textContent=settleT.note||"Shop";$("settle-amt").textContent=fmt(settleT.amount);$("settle-acc-sel").innerHTML=`<option value="">Mark as Paid (Cash)</option>`+accs.map(a=>`<option value="${a.id}">${a.name} (${fmt(a.balance)})</option>`).join("");window.openModal("modal-settle");};
+window.confirmSettle=async()=>{if(!settleT)return;await updateDoc(doc(db,"transactions",settleT.id),{settled:true,settledAt:new Date().toISOString()});const ai=$("settle-acc-sel").value;if(ai){const a=accs.find(x=>x.id===ai);if(a)await updateDoc(doc(db,"accounts",ai),{balance:(+a.balance||0)-settleT.amount});}toast("✅ Cleared!");window.closeModal("modal-settle");settleT=null;};
+
+$("am-date").value=today();
+</script>
+</body>
+</html>
